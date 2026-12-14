@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meb matematik soru havuzu</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --border: rgba(148, 163, 184, 0.16);
+      --danger: #f87171;
+      --danger-bg: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    /* Şifre Ekranı */
+    .lock-screen {
+      max-width: 380px;
+      margin: 12vh auto 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .lock-screen h1 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+
+    .lock-screen p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .lock-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="password"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: #ffffff;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 0.88rem;
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
+    /* Ana Galeri Alanı */
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      display: none;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+      font-size: 1.5rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    .panel h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="file"] {
+      flex: 1;
+      min-width: min(100%, 220px);
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      background: var(--card-soft);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    #durum {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .photo-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Fotoğraf Büyütme Penceresi (Lightbox) */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <!-- Şifre Ekranı -->
+  <section id="lockScreen" class="lock-screen">
+    <h1>Özel Galeri</h1>
+    <p>Devam etmek için erişim şifresini gir.</p>
+    <form id="sifreForm" class="lock-form">
+      <input type="password" id="sifreInput" placeholder="Şifre..." autocomplete="current-password" required />
+      <button type="submit" class="btn">Giriş Yap</button>
+    </form>
+    <p id="sifreHata" class="error-text"></p>
+  </section>
+
+  <!-- Ana Uygulama -->
+  <main id="appContainer" class="app">
+    <div class="topbar">
+      <h1>Ortak Galeri</h1>
+      <button id="kilitleBtn" type="button" class="btn btn-ghost">Ekranı Kilitle</button>
+    </div>
+
+    <section class="panel">
+      <h2>Fotoğraf Yükle</h2>
+      <div class="upload-row">
+        <input type="file" id="fotoSec" accept="image/*" />
+        <button id="yukleBtn" type="button" class="btn">Yükle</button>
+      </div>
+      <p id="durum"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Yüklenen Fotoğraflar</h2>
+      <div id="galeri" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <!-- Büyütülmüş Fotoğraf Penceresi -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Büyütülmüş fotoğraf">
+    <button id="lightboxKapat" type="button" class="lightbox-close" aria-label="Kapat">&times;</button>
+    <img id="lightboxImg" src="" alt="" />
+    <div class="lightbox-actions">
+      <button id="silBtn" type="button" class="btn btn-danger">Fotoğrafı Sil</button>
+    </div>
+  </div>
+
+  <script>
+    // Kendi bilgilerini buraya gir
+    const SUPABASE_URL = "https://rnryghpidtftltonbkjz.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_N2_2BMKG4JbNtBb1o6ZA3Q_8Z6G-Fsd";
+    const BUCKET_ADI = "Photo";
+    const SITE_SIFRESI = "arfin"; // İstediğin şifreyle değiştir
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const lockScreen = document.getElementById("lockScreen");
+    const appContainer = document.getElementById("appContainer");
+    const sifreForm = document.getElementById("sifreForm");
+    const sifreInput = document.getElementById("sifreInput");
+    const sifreHata = document.getElementById("sifreHata");
+    const kilitleBtn = document.getElementById("kilitleBtn");
+
+    const fotoSec = document.getElementById("fotoSec");
+    const yukleBtn = document.getElementById("yukleBtn");
+    const durum = document.getElementById("durum");
+    const galeri = document.getElementById("galeri");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxKapat = document.getElementById("lightboxKapat");
+    const silBtn = document.getElementById("silBtn");
+
+    let galeriYuklendi = false;
+    let seciliDosyaAdi = "";
+
+    function lightboxAc(url, dosyaAdi) {
+      seciliDosyaAdi = dosyaAdi;
+      lightboxImg.src = url;
+      lightboxImg.alt = dosyaAdi;
+      silBtn.disabled = false;
+      silBtn.textContent = "Fotoğrafı Sil";
+      lightbox.classList.add("open");
+    }
+
+    function lightboxKapatFn() {
+      lightbox.classList.remove("open");
+      lightboxImg.src = "";
+      seciliDosyaAdi = "";
+    }
+
+    lightboxKapat.addEventListener("click", lightboxKapatFn);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) {
+        lightboxKapatFn();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) {
+        lightboxKapatFn();
+      }
+    });
+
+    silBtn.addEventListener("click", async () => {
+      if (!seciliDosyaAdi) return;
+      if (!confirm("Bu fotoğrafı kalıcı olarak silmek istediğine emin misin?")) return;
+
+      silBtn.disabled = true;
+      silBtn.textContent = "Siliniyor...";
+
+      const { error } = await sb.storage.from(BUCKET_ADI).remove([seciliDosyaAdi]);
+
+      if (error) {
+        alert("Silme hatası: " + error.message);
+        silBtn.disabled = false;
+        silBtn.textContent = "Fotoğrafı Sil";
+        return;
+      }
+
+      lightboxKapatFn();
+      durum.style.color = "#4ade80";
+      durum.textContent = "Fotoğraf silindi.";
+      fotograflariGetir();
+    });
+
+    function galeriyiAc() {
+      lockScreen.style.display = "none";
+      appContainer.style.display = "block";
+      sifreHata.textContent = "";
+      sessionStorage.setItem("galeri_giris_tamam", "1");
+
+      if (!galeriYuklendi) {
+        fotograflariGetir();
+        galeriYuklendi = true;
+      }
+    }
+
+    function ekraniKilitle() {
+      sessionStorage.removeItem("galeri_giris_tamam");
+      appContainer.style.display = "none";
+      lockScreen.style.display = "block";
+      sifreInput.value = "";
+      sifreInput.focus();
+    }
+
+    sifreForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (sifreInput.value === SITE_SIFRESI) {
+        galeriyiAc();
+      } else {
+        sifreHata.textContent = "Şifre yanlış, tekrar dene.";
+        sifreInput.select();
+      }
+    });
+
+    kilitleBtn.addEventListener("click", ekraniKilitle);
+
+    async function fotograflariGetir() {
+      galeri.innerHTML = "<p style='color:#94a3b8'>Yükleniyor...</p>";
+      const { data, error } = await sb.storage.from(BUCKET_ADI).list("", {
+        sortBy: { column: "created_at", order: "desc" }
+      });
+
+      if (error) {
+        galeri.innerHTML = "<p style='color:#f87171'>Listeleme hatası: " + error.message + "</p>";
+        return;
+      }
+
+      galeri.innerHTML = "";
+      data.forEach((dosya) => {
+        if (dosya.name === ".emptyFolderPlaceholder") return;
+        const { data: urlData } = sb.storage.from(BUCKET_ADI).getPublicUrl(dosya.name);
+
+        const kart = document.createElement("div");
+        kart.className = "photo-card";
+
+        const img = document.createElement("img");
+        img.src = urlData.publicUrl;
+        img.alt = dosya.name;
+
+        kart.addEventListener("click", () => {
+          lightboxAc(urlData.publicUrl, dosya.name);
+        });
+
+        kart.appendChild(img);
+        galeri.appendChild(kart);
+      });
+    }
+
+    yukleBtn.addEventListener("click", async () => {
+      const dosya = fotoSec.files[0];
+      if (!dosya) {
+        durum.style.color = "#f87171";
+        durum.textContent = "Önce bir fotoğraf seç.";
+        return;
+      }
+
+      yukleBtn.disabled = true;
+      durum.style.color = "#94a3b8";
+      durum.textContent = "Yükleniyor...";
+
+      const yeniAd = Date.now() + "_" + dosya.name.replace(/\s+/g, "_");
+      const { error } = await sb.storage.from(BUCKET_ADI).upload(yeniAd, dosya);
+
+      yukleBtn.disabled = false;
+
+      if (error) {
+        durum.style.color = "#f87171";
+        durum.textContent = "Hata: " + error.message;
+        return;
+      }
+
+      durum.style.color = "#4ade80";
+      durum.textContent = "Yüklendi!";
+      fotoSec.value = "";
+      fotograflariGetir();
+    });
+
+    // Aynı sekmede yenileme yapılırsa oturumu koru
+    if (sessionStorage.getItem("galeri_giris_tamam") === "1") {
+      galeriyiAc();
+    }
+  </script>
+</body>
+</html>
